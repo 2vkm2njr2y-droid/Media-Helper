@@ -17,7 +17,7 @@ Each release also includes a `SHA256SUMS.txt` file that you can use to verify th
 - Lists supported videos, images, audio files, and PDFs in the selected folder without scanning subfolders.
 - Filters files by media type and automatically opens the first item when you switch categories.
 - Plays video with pause, mute, fullscreen, and timeline preview controls.
-- Displays images with double-click zoom, mouse-wheel navigation, and Ctrl + mouse-wheel zooming.
+- Displays images with double-click zoom, left-button dragging while zoomed, mouse-wheel navigation, and Ctrl + mouse-wheel zooming.
 - Automatically continues to the next audio file when playback ends.
 - Displays PDFs with continuous page navigation, an outline, and text search.
 - Provides a bilingual Simplified Chinese and English installer with desktop and Start menu shortcuts.

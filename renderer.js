@@ -7,7 +7,7 @@ const copy = language === 'en-US' ? {
   chooseFolder: 'Choose Folder', playlist: 'Playlist', files: (count) => `${count} files`,
   filterLabel: 'Filter media type', all: 'All media', video: 'Video', image: 'Image', audio: 'Audio', pdf: 'PDF document',
   playlistHint: 'Files will appear here after you choose a folder.', noCategoryFiles: 'No viewable files in this category.',
-  noSupportedFiles: 'This folder contains no supported media files.', imageHelp: 'Scroll: previous/next image | Ctrl + scroll: zoom',
+  noSupportedFiles: 'This folder contains no supported media files.', imageHelp: 'Scroll: previous/next image | Ctrl + scroll: zoom | Drag when zoomed',
   playPause: 'Play or pause', progress: 'Video progress', mute: 'Mute', volume: 'Volume', fullscreen: 'Fullscreen', exitFullscreen: 'Exit fullscreen',
   loadingVideo: 'Loading video...', unsupportedVideo: 'Video cannot be opened or the format is not supported',
   searchPlaceholder: 'Search document text...', searchPdf: 'Search PDF', searchResults: 'Search results', outline: 'Outline',
@@ -19,7 +19,7 @@ const copy = language === 'en-US' ? {
   chooseFolder: '选择文件夹', playlist: '播放列表', files: (count) => `${count} 个文件`,
   filterLabel: '媒体类型筛选', all: '全部媒体', video: '视频', image: '图片', audio: '音频', pdf: 'PDF 文档',
   playlistHint: '选择文件夹后，文件会显示在这里。', noCategoryFiles: '这个分类中没有可查看的文件。',
-  noSupportedFiles: '此文件夹没有支持的媒体文件。', imageHelp: '滚轮：上一张/下一张　Ctrl + 滚轮：缩放',
+  noSupportedFiles: '此文件夹没有支持的媒体文件。', imageHelp: '滚轮：上一张/下一张　Ctrl + 滚轮：缩放　放大后按住左键拖动',
   playPause: '播放或暂停', progress: '视频进度', mute: '静音', volume: '音量', fullscreen: '全屏', exitFullscreen: '退出全屏',
   loadingVideo: '正在加载视频…', unsupportedVideo: '视频无法打开或格式不受支持',
   searchPlaceholder: '搜索文档内容…', searchPdf: '搜索 PDF', searchResults: '搜索结果', outline: '目录',
@@ -314,9 +314,38 @@ function renderImage(file) {
   const wrap = element('div', { class: 'image-wrap' });
   const image = element('img', { src: file.url, alt: file.name, draggable: 'false' });
   let scale = 1;
-  const applyScale = () => { image.style.transform = `scale(${scale})`; };
+  let panX = 0;
+  let panY = 0;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragStartPanX = 0;
+  let dragStartPanY = 0;
+  let isDragging = false;
+  const getPanBounds = () => {
+    const baseWidth = image.offsetWidth;
+    const baseHeight = image.offsetHeight;
+    const extraSpace = Math.max(24, Math.round(Math.min(wrap.clientWidth, wrap.clientHeight) * .1));
+    return {
+      x: Math.max(0, (baseWidth * scale - wrap.clientWidth) / 2) + extraSpace,
+      y: Math.max(0, (baseHeight * scale - wrap.clientHeight) / 2) + extraSpace,
+    };
+  };
+  const limitPan = () => {
+    const bounds = getPanBounds();
+    panX = Math.max(-bounds.x, Math.min(bounds.x, panX));
+    panY = Math.max(-bounds.y, Math.min(bounds.y, panY));
+  };
+  const applyScale = () => {
+    if (scale <= 1) { panX = 0; panY = 0; }
+    else limitPan();
+    image.style.transform = `translate(calc(-50% + ${panX}px), calc(-50% + ${panY}px)) scale(${scale})`;
+    wrap.classList.toggle('is-zoomed', scale > 1);
+  };
   wrap.append(image);
   stage.append(wrap, element('span', { class: 'image-help' }, copy.imageHelp));
+  image.addEventListener('load', applyScale, { once: true });
+  applyScale();
+  new ResizeObserver(applyScale).observe(wrap);
   wrap.addEventListener('wheel', (event) => {
     event.preventDefault();
     if (event.ctrlKey) {
@@ -324,6 +353,34 @@ function renderImage(file) {
       applyScale();
     } else openRelative(event.deltaY > 0 ? 1 : -1, 'image');
   }, { passive: false });
+  image.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || scale <= 1) return;
+    isDragging = true;
+    dragStartX = event.clientX;
+    dragStartY = event.clientY;
+    dragStartPanX = panX;
+    dragStartPanY = panY;
+    image.setPointerCapture(event.pointerId);
+    wrap.classList.add('is-dragging');
+    event.preventDefault();
+  });
+  image.addEventListener('pointermove', (event) => {
+    if (!isDragging) return;
+    const bounds = getPanBounds();
+    panX = Math.max(-bounds.x, Math.min(bounds.x, dragStartPanX + event.clientX - dragStartX));
+    panY = Math.max(-bounds.y, Math.min(bounds.y, dragStartPanY + event.clientY - dragStartY));
+    applyScale();
+    event.preventDefault();
+  });
+  const stopDragging = (event) => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (event?.pointerId !== undefined && image.hasPointerCapture(event.pointerId)) image.releasePointerCapture(event.pointerId);
+    wrap.classList.remove('is-dragging');
+  };
+  image.addEventListener('pointerup', stopDragging);
+  image.addEventListener('pointercancel', stopDragging);
+  image.addEventListener('lostpointercapture', stopDragging);
   image.addEventListener('dblclick', () => { scale = scale === 1 ? 2 : 1; applyScale(); });
 }
 
@@ -402,8 +459,19 @@ filter.addEventListener('change', () => {
   else { state.currentIndex = list.findIndex((file) => file.path === state.currentPath); }
 });
 window.addEventListener('keydown', (event) => {
-  if ((event.target.tagName === 'INPUT') || !state.currentPath) return;
+  if (!state.currentPath) return;
   const current = state.files.find((file) => file.path === state.currentPath);
+  const isInteractiveTarget = event.target.closest?.('button, input, select, textarea, [contenteditable="true"]');
+  if ((event.key === ' ' || event.code === 'Space') && current?.type === 'video' && !isInteractiveTarget) {
+    const video = $('#video');
+    if (video) {
+      event.preventDefault();
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    }
+    return;
+  }
+  if (event.target.tagName === 'INPUT') return;
   if (current?.type === 'video' && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
     const video = $('#video');
     if (video) {
