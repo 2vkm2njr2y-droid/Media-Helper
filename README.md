@@ -7,10 +7,10 @@
 ## 下载与安装
 
 1. 打开本项目的 [Releases](https://github.com/2vkm2njr2y-droid/Media-Helper/releases) 页面。
-2. 下载最新版本的 `凝然媒体播放器-版本号-安装程序.exe`。
+2. 下载最新版本的 `Ningran-Media-Player-版本号-Setup.exe`。
 3. 双击安装程序，按提示选择语言和安装位置。
 
-Release 同时提供 SHA256 校验文件，可用于确认下载的安装程序是否完整。
+Release 同时提供 `SHA256SUMS.txt` 校验文件，可用于确认下载的安装程序是否完整。
 
 ## 已支持的功能
 

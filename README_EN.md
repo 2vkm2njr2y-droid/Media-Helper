@@ -7,10 +7,10 @@ Ningran Media Player is a local media viewer for Windows. It lets you browse vid
 ## Download and install
 
 1. Open the project's [Releases](https://github.com/2vkm2njr2y-droid/Media-Helper/releases) page.
-2. Download the latest `凝然媒体播放器-version-安装程序.exe` installer.
+2. Download the latest `Ningran-Media-Player-version-Setup.exe` installer.
 3. Run the installer, then select your language and installation folder.
 
-Each release also includes a SHA256 checksum file that you can use to verify the downloaded installer.
+Each release also includes a `SHA256SUMS.txt` file that you can use to verify the downloaded installer.
 
 ## Features
 
