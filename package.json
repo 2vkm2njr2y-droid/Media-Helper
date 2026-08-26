@@ -1,0 +1,60 @@
+{
+  "name": "media-helper",
+  "version": "1.0.3",
+  "description": "凝然媒体播放器，本地视频、图片、音频和 PDF 播放器",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "build": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^37.2.6",
+    "electron-builder": "^26.0.12"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^5.4.54"
+  },
+  "build": {
+    "appId": "com.ningran.mediaviewer",
+    "productName": "凝然媒体播放器",
+    "artifactName": "${productName}-${version}-安装程序.${ext}",
+    "directories": { "output": "installer/1.0.3" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer.js",
+      "index.html",
+      "style.css",
+      "assets/**/*",
+      "node_modules/pdfjs-dist/**/*",
+      "package.json"
+    ],
+    "win": { "target": ["nsis"], "icon": "assets/app-icon.ico" },
+    "extraResources": [
+      { "from": "关联媒体文件.bat", "to": "关联媒体文件.bat" },
+      { "from": "取消关联媒体文件.bat", "to": "取消关联媒体文件.bat" },
+      { "from": "register-media.ps1", "to": "register-media.ps1" },
+      { "from": "unregister-media.ps1", "to": "unregister-media.ps1" }
+    ],
+    "fileAssociations": [
+      { "ext": ["mp4", "mkv", "avi", "mov", "webm", "m4v"], "name": "Ningran Media Player Video", "description": "凝然媒体播放器 视频" },
+      { "ext": ["jpg", "jpeg", "png", "gif", "webp", "bmp", "svg"], "name": "Ningran Media Player Image", "description": "凝然媒体播放器 图片" },
+      { "ext": ["mp3", "wav", "flac", "m4a", "aac", "ogg"], "name": "Ningran Media Player Audio", "description": "凝然媒体播放器 音频" },
+      { "ext": "pdf", "name": "Ningran Media Player PDF", "description": "凝然媒体播放器 PDF" }
+    ],
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "displayLanguageSelector": true,
+      "installerLanguages": ["zh_CN", "en_US"],
+      "multiLanguageInstaller": true,
+      "language": "2052",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "凝然媒体播放器",
+      "include": "build/installer.nsh"
+    }
+  }
+}

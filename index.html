@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>凝然媒体播放器</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="titlebar">
+    <div class="brand"><span class="brand-mark">▶</span><span id="brand-name">凝然媒体播放器</span></div>
+    <button id="open-folder" class="button primary">打开文件夹</button>
+    <span id="folder-name" class="folder-name">尚未选择文件夹</span>
+  </header>
+  <main class="app-shell">
+    <section class="viewer-panel">
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon">▧</div><h1 id="empty-title">打开一个媒体文件夹</h1><p id="supported-types">支持视频、图片、音频和 PDF 文档</p>
+        <button id="empty-open" class="button primary">选择文件夹</button>
+      </div>
+      <div id="media-stage" class="media-stage hidden"></div>
+      <footer id="now-playing" class="now-playing hidden"></footer>
+    </section>
+    <aside class="playlist-panel">
+      <div class="playlist-head">
+        <div><h2 id="playlist-title">播放列表</h2><span id="file-count">0 个文件</span></div>
+        <select id="filter" aria-label="媒体类型筛选">
+          <option value="all">全部媒体</option><option value="video">视频</option><option value="image">图片</option><option value="audio">音频</option><option value="pdf">PDF 文档</option>
+        </select>
+      </div>
+      <div id="playlist" class="playlist"><p class="playlist-hint">选择文件夹后，文件会显示在这里。</p></div>
+    </aside>
+  </main>
+  <template id="video-template">
+    <div class="video-wrap"><video id="video" controls></video><div id="preview-popover" class="preview-popover hidden"><canvas></canvas><span></span></div></div>
+  </template>
+  <script type="module" src="renderer.js"></script>
+</body>
+</html>

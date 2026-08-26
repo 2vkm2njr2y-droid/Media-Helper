@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+
+# Build outputs and installers
+release/
+installer/
+旧版安装包/
+
+# Logs and temporary files
+*.log
+pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# Local editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Development notes
+MEDIA_PLAYER_INTEGRATION_PLAN.md
